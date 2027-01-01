@@ -24,7 +24,9 @@ Kern is available as a Homebrew cask:
 brew install --cask d3lm/tap/kern
 ```
 
-The cask installs the signed and notarized app from the latest GitHub release. Run `brew upgrade --cask kern` to update it, or `brew uninstall --cask kern` to remove it, and add `--zap` to remove its settings as well.
+The cask installs the latest GitHub release. When Developer ID credentials are unavailable, the release workflow signs Kern ad hoc and skips notarization. If macOS blocks the app, you can [build Kern from source](#getting-started).
+
+Run `brew upgrade --cask kern` to update it, or `brew uninstall --cask kern` to remove it, and add `--zap` to remove its settings as well.
 
 ## Requirements
 

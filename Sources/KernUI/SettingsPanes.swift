@@ -42,6 +42,9 @@ class SettingsPane: NSViewController {
 }
 
 final class GeneralSettings: SettingsPane {
+  let languageControl = ChoicePopUp(title: String(localized: "Language"))
+  let relaunchButton = NSButton(title: String(localized: "Relaunch Kern"), target: nil, action: nil)
+  private let language: LanguagePreference
   let loginSwitch = NSSwitch()
   let approvalRow: SettingsRow
   let failureRow: SettingsRow
@@ -54,7 +57,8 @@ final class GeneralSettings: SettingsPane {
   let restoreButton = NSButton(title: String(localized: "Restore Defaults"), target: nil, action: nil)
   private let loginItem: LoginItemManager
 
-  init(preferences: PreferencesStore, loginItem: LoginItemManager) {
+  init(preferences: PreferencesStore, loginItem: LoginItemManager, language: LanguagePreference = .current) {
+    self.language = language
     self.loginItem = loginItem
 
     let style = SettingsStyle()
@@ -66,6 +70,22 @@ final class GeneralSettings: SettingsPane {
     failureRow = SettingsRow("", accessories: [], style: style)
 
     super.init(String(localized: "General"), preferences: preferences)
+
+    languageControl.addItems(withTitles: AppLanguage.allCases.map(\.title))
+    languageControl.selectItem(at: language.selection.rawValue)
+
+    languageControl.onChoice = { [weak self] _ in
+      guard let self, let choice = AppLanguage(rawValue: self.languageControl.indexOfSelectedItem) else { return }
+
+      self.language.selection = choice
+      self.relaunchButton.isHidden = !self.language.needsRelaunch
+
+      self.form.arrange()
+    }
+
+    relaunchButton.isHidden = !language.needsRelaunch
+    relaunchButton.target = self
+    relaunchButton.action = #selector(relaunch)
 
     loginSwitch.configureForSettings(target: self, action: #selector(toggleLogin))
 
@@ -94,8 +114,11 @@ final class GeneralSettings: SettingsPane {
         ],
         style: style),
       SettingsSection(
-        String(localized: "Units"),
-        rows: [SettingsRow(String(localized: "Temperature"), accessories: [unitControl], style: style)], style: style),
+        String(localized: "Language and Units"),
+        rows: [
+          SettingsRow(String(localized: "Language"), accessories: [relaunchButton, languageControl], style: style),
+          SettingsRow(String(localized: "Temperature"), accessories: [unitControl], style: style),
+        ], style: style),
       SettingsSection(
         String(localized: "Low Power Mode"),
         info: String(
@@ -136,6 +159,25 @@ final class GeneralSettings: SettingsPane {
     form.arrange()
   }
 
+  @objc private func relaunch() {
+    let configuration = NSWorkspace.OpenConfiguration()
+
+    configuration.createsNewApplicationInstance = true
+    configuration.arguments = ["--show-settings"]
+    relaunchButton.isEnabled = false
+
+    Task {
+      do {
+        _ = try await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+        NSApp.terminate(nil)
+      } catch {
+        relaunchButton.isEnabled = true
+
+        NSApp.presentError(error)
+      }
+    }
+  }
+
   @objc private func toggleLogin() {
     loginItem.setEnabled(loginSwitch.state == .on)
     showLoginItem()
@@ -157,7 +199,7 @@ final class GeneralSettings: SettingsPane {
     }
   }
 
-  /// Leaves launch at login as it is, because macOS keeps it and the user may have set it in System Settings.
+  /// Leaves language and launch at login alone because the user can set both in System Settings.
   @objc private func restoreDefaults() {
     preferences.restoreDefaults()
   }

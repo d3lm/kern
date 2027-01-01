@@ -33,6 +33,7 @@
 "Every minute" = "Every minute";
 "Every second" = "Every second";
 "Every widget is in the menu bar." = "Every widget is in the menu bar.";
+"Follow System" = "Follow System";
 "From %lld to %lld %@." = "From %lld to %lld %@.";
 "GPU activity" = "GPU activity";
 "General" = "General";
@@ -44,6 +45,8 @@
 "Kern usage" = "Kern usage";
 "Kern's own CPU time and physical footprint, as Activity Monitor counts them" = "Kern's own CPU time and physical footprint, as Activity Monitor counts them";
 "Labels" = "Labels";
+"Language and Units" = "Language and Units";
+"Language" = "Language";
 "Last %@: lowest %@, highest %@" = "Last %@: lowest %@, highest %@";
 "Launch at login" = "Launch at login";
 "Low Power Mode" = "Low Power Mode";
@@ -65,6 +68,7 @@
 "Pressure" = "Pressure";
 "Quit Kern" = "Quit Kern";
 "Quit" = "Quit";
+"Relaunch Kern" = "Relaunch Kern";
 "Remove from Menu Bar" = "Remove from Menu Bar";
 "Restore Defaults" = "Restore Defaults";
 "Sampling" = "Sampling";
@@ -79,7 +83,6 @@
 "The CPU chart shows the last %@." = "The CPU chart shows the last %@.";
 "Turned off in Settings" = "Turned off in Settings";
 "Unavailable: %@" = "Unavailable: %@";
-"Units" = "Units";
 "Usage" = "Usage";
 "Used" = "Used";
 "User %lld%% (apps), system %lld%% (macOS kernel)" = "User %lld%% (apps), system %lld%% (macOS kernel)";

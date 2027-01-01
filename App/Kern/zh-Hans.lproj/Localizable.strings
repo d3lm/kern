@@ -33,6 +33,7 @@
 "Every minute" = "每分钟";
 "Every second" = "每秒";
 "Every widget is in the menu bar." = "所有小组件均已添加到菜单栏。";
+"Follow System" = "跟随系统";
 "From %lld to %lld %@." = "范围为 %lld 至 %lld %@。";
 "GPU activity" = "GPU 活跃度";
 "General" = "通用";
@@ -44,6 +45,8 @@
 "Kern usage" = "Kern 资源占用";
 "Kern's own CPU time and physical footprint, as Activity Monitor counts them" = "Kern 自身的 CPU 时间和实际内存占用，统计方式与“活动监视器”一致";
 "Labels" = "标签";
+"Language and Units" = "语言与单位";
+"Language" = "语言";
 "Last %@: lowest %@, highest %@" = "最近 %@，最低 %@，最高 %@";
 "Launch at login" = "登录时启动";
 "Low Power Mode" = "低电量模式";
@@ -65,6 +68,7 @@
 "Pressure" = "压力";
 "Quit Kern" = "退出 Kern";
 "Quit" = "退出";
+"Relaunch Kern" = "重新启动 Kern";
 "Remove from Menu Bar" = "从菜单栏移除";
 "Restore Defaults" = "恢复默认设置";
 "Sampling" = "采样";
@@ -79,7 +83,6 @@
 "The CPU chart shows the last %@." = "CPU 图表显示最近 %@的数据。";
 "Turned off in Settings" = "已在设置中关闭";
 "Unavailable: %@" = "不可用，%@";
-"Units" = "单位";
 "Usage" = "使用率";
 "Used" = "已用";
 "User %lld%% (apps), system %lld%% (macOS kernel)" = "用户 %lld%%（应用），系统 %lld%%（macOS 内核）";

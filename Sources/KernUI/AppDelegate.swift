@@ -45,6 +45,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     self.details = details
     self.coordinator = coordinator
 
+    if CommandLine.arguments.contains("--show-settings") {
+      showSettings()
+    }
+
     #if DEBUG
       if let delay = Self.debugOptions.settingsDelay {
         Task { [weak self] in

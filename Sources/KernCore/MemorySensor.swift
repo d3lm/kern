@@ -1,4 +1,5 @@
 import Darwin
+import Foundation
 
 struct MemoryCounts: Equatable, Sendable {
   var pageSize: UInt64
@@ -17,7 +18,10 @@ protocol MemoryCountSource: Sendable {
 public struct MemorySensor: MetricSensor {
   public let source = SourceID("memory.host_statistics64")
   public let quantity = MetricQuantity.memoryUsage
-  public let sourceDescription = "App, wired, and compressed memory, as Activity Monitor counts Memory Used"
+
+  public let sourceDescription = String(
+    localized: "App, wired, and compressed memory, as Activity Monitor counts Memory Used")
+
   public let coreKinds: [CoreKind]? = nil
   private var counts: any MemoryCountSource
   private var installed: UInt64?

@@ -913,7 +913,7 @@ final class SettingsTests {
     (40, "40 seconds"), (60, "1 minute"), (120, "2 minutes"), (5400, "1 hour 30 minutes"), (3601, "1 hour 1 second"),
   ])
   func spanIsSaidInWholeUnits(seconds: Int, span: String) {
-    #expect(MetricsSettings.span(seconds: seconds) == span)
+    #expect(HistoryChart.span(seconds: seconds) == span)
   }
 
   @Test func generalPaneSetsUnitsLowPowerBehaviorAndLaunchAtLoginAndRestoresDefaultsExceptLaunchAtLogin() throws {

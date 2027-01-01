@@ -52,7 +52,10 @@ final class CustomValueEditor: NSViewController, NSTextFieldDelegate, NSPopoverD
 
   override func loadView() {
     let unitLabel = NSTextField(labelWithString: unit)
-    let caption = NSTextField(labelWithString: "From \(range.lowerBound) to \(range.upperBound) \(unit).")
+
+    let caption = NSTextField(
+      labelWithString: String(localized: "From \(range.lowerBound) to \(range.upperBound) \(unit)."))
+
     let view = EditingView()
 
     caption.font = .systemFont(ofSize: NSFont.smallSystemFontSize)

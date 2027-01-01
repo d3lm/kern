@@ -46,20 +46,26 @@ final class GeneralSettings: SettingsPane {
   let approvalRow: SettingsRow
   let failureRow: SettingsRow
   let unitControl = SlidingSegmentedControl(labels: ["°C", "°F"])
-  let lowPowerControl = SlidingSegmentedControl(labels: ["Adaptive", "Keep intervals"])
-  let restoreButton = NSButton(title: "Restore Defaults", target: nil, action: nil)
+
+  let lowPowerControl = SlidingSegmentedControl(labels: [
+    String(localized: "Adaptive"), String(localized: "Keep intervals"),
+  ])
+
+  let restoreButton = NSButton(title: String(localized: "Restore Defaults"), target: nil, action: nil)
   private let loginItem: LoginItemManager
 
   init(preferences: PreferencesStore, loginItem: LoginItemManager) {
     self.loginItem = loginItem
 
     let style = SettingsStyle()
-    let openLoginItems = NSButton(title: "Open Login Items", target: nil, action: nil)
+    let openLoginItems = NSButton(title: String(localized: "Open Login Items"), target: nil, action: nil)
 
-    approvalRow = SettingsRow("Waiting for your approval", accessories: [openLoginItems], style: style)
+    approvalRow = SettingsRow(
+      String(localized: "Waiting for your approval"), accessories: [openLoginItems], style: style)
+
     failureRow = SettingsRow("", accessories: [], style: style)
 
-    super.init("General", preferences: preferences)
+    super.init(String(localized: "General"), preferences: preferences)
 
     loginSwitch.configureForSettings(target: self, action: #selector(toggleLogin))
 
@@ -68,8 +74,8 @@ final class GeneralSettings: SettingsPane {
     approvalRow.titleField.textColor = .secondaryLabelColor
     failureRow.titleField.textColor = .systemRed
 
-    unitControl.setAccessibilityLabel("Temperature unit")
-    lowPowerControl.setAccessibilityLabel("When Low Power Mode is on")
+    unitControl.setAccessibilityLabel(String(localized: "Temperature unit"))
+    lowPowerControl.setAccessibilityLabel(String(localized: "When Low Power Mode is on"))
 
     for control in [unitControl, lowPowerControl] {
       control.target = self
@@ -81,16 +87,26 @@ final class GeneralSettings: SettingsPane {
 
     makeForm([
       SettingsSection(
-        "Startup",
-        rows: [SettingsRow("Launch at login", accessories: [loginSwitch], style: style), approvalRow, failureRow],
+        String(localized: "Startup"),
+        rows: [
+          SettingsRow(String(localized: "Launch at login"), accessories: [loginSwitch], style: style), approvalRow,
+          failureRow,
+        ],
         style: style),
       SettingsSection(
-        "Units", rows: [SettingsRow("Temperature", accessories: [unitControl], style: style)], style: style),
+        String(localized: "Units"),
+        rows: [SettingsRow(String(localized: "Temperature"), accessories: [unitControl], style: style)], style: style),
       SettingsSection(
-        "Low Power Mode",
-        info: "Adaptive samples less often to save energy. CPU and GPU are sampled at most every 5 seconds, memory "
-          + "every 10, and temperature every 20.",
-        rows: [SettingsRow("When Low Power Mode is on", accessories: [lowPowerControl], style: style)],
+        String(localized: "Low Power Mode"),
+        info: String(
+          localized: "settings.power.help",
+          defaultValue: """
+            Adaptive samples less often to save energy. CPU and GPU are sampled at most every 5 seconds, \
+            memory every 10, and temperature every 20.
+            """),
+        rows: [
+          SettingsRow(String(localized: "When Low Power Mode is on"), accessories: [lowPowerControl], style: style)
+        ],
         footer: [restoreButton],
         style: style),
     ])
@@ -149,7 +165,7 @@ final class GeneralSettings: SettingsPane {
 
 final class MetricsSettings: SettingsPane {
   let intervals: [Monitor: ChoicePopUp]
-  let graphSamples = ChoicePopUp(title: "Graph samples")
+  let graphSamples = ChoicePopUp(title: String(localized: "Graph samples"))
   let graphRow: SettingsRow
   private(set) var customEditor: CustomValueEditor?
   private let store: MetricsStore
@@ -161,9 +177,9 @@ final class MetricsSettings: SettingsPane {
 
     self.intervals = intervals
     self.store = store
-    graphRow = SettingsRow("Graph samples", subtitle: "", accessories: [graphSamples], style: style)
+    graphRow = SettingsRow(String(localized: "Graph samples"), subtitle: "", accessories: [graphSamples], style: style)
 
-    super.init("Metrics", preferences: preferences)
+    super.init(String(localized: "Metrics"), preferences: preferences)
 
     for (monitor, popUp) in intervals {
       popUp.onChoice = { [weak self] choice in
@@ -180,8 +196,8 @@ final class MetricsSettings: SettingsPane {
         guard let self, let popUp else { return }
 
         editCustom(
-          preferences.preferences[monitor].interval, range: monitor.intervals, unit: "seconds",
-          title: "\(monitor.title) interval", below: popUp
+          preferences.preferences[monitor].interval, range: monitor.intervals, unit: String(localized: "seconds"),
+          title: String(localized: "\(monitor.title) interval"), below: popUp
         ) { [weak self] interval in
           self?.preferences.update { $0[monitor] = MonitorSettings(isEnabled: true, interval: interval) }
         }
@@ -194,8 +210,8 @@ final class MetricsSettings: SettingsPane {
       guard let self else { return }
 
       editCustom(
-        preferences.preferences.graphSamples, range: Preferences.graphSampleCounts, unit: "samples",
-        title: "Graph samples", below: graphSamples
+        preferences.preferences.graphSamples, range: Preferences.graphSampleCounts, unit: String(localized: "samples"),
+        title: String(localized: "Graph samples"), below: graphSamples
       ) { [weak self] count in
         self?.preferences.update { $0.graphSamples = count }
       }
@@ -203,14 +219,18 @@ final class MetricsSettings: SettingsPane {
 
     makeForm([
       SettingsSection(
-        "Sampling",
-        info: "A metric that is off is not sampled, and its widget leaves the menu bar. Used memory is read only "
-          + "while the details are open.",
+        String(localized: "Sampling"),
+        info: String(
+          localized: "settings.sampling.help",
+          defaultValue: """
+            A metric that is off is not sampled, and its widget leaves the menu bar. Used memory is read \
+            only while the details are open.
+            """),
         rows: Monitor.allCases.compactMap { monitor in
           intervals[monitor].map { SettingsRow(monitor.title, accessories: [$0], style: style) }
         },
         style: style),
-      SettingsSection("History", rows: [graphRow], style: style),
+      SettingsSection(String(localized: "History"), rows: [graphRow], style: style),
     ])
 
     showCPUChartSpan()
@@ -231,7 +251,8 @@ final class MetricsSettings: SettingsPane {
     }
 
     graphSamples.show(
-      Self.sampleCounts, title: { "\($0) samples" }, selected: preferences.graphSamples, offersOff: false)
+      Self.sampleCounts, title: { String(localized: "\($0) samples") }, selected: preferences.graphSamples,
+      offersOff: false)
 
     form.arrange()
   }
@@ -249,7 +270,7 @@ final class MetricsSettings: SettingsPane {
     guard let readings = store[.cpu], let capacity = readings.history?.capacity else { return }
 
     let seconds = Int((readings.interval * capacity).components.seconds)
-    let subtitle = "The CPU chart shows the last \(Self.span(seconds: seconds))."
+    let subtitle = String(localized: "The CPU chart shows the last \(HistoryChart.span(seconds: seconds)).")
 
     if subtitle != graphRow.subtitle { graphRow.subtitle = subtitle }
   }
@@ -271,18 +292,11 @@ final class MetricsSettings: SettingsPane {
 
   static func title(every seconds: Int) -> String {
     switch seconds {
-    case 1: "Every second"
-    case 60: "Every minute"
-    case let minutes where minutes.isMultiple(of: 60): "Every \(minutes / 60) minutes"
-    default: "Every \(seconds) seconds"
+    case 1: String(localized: "Every second")
+    case 60: String(localized: "Every minute")
+    case let minutes where minutes.isMultiple(of: 60): String(localized: "Every \(minutes / 60) minutes")
+    default: String(localized: "Every \(seconds) seconds")
     }
-  }
-
-  /// Says a span as "2 minutes" or "1 hour 30 minutes".
-  static func span(seconds: Int) -> String {
-    let parts = [(seconds / 3600, "hour"), (seconds % 3600 / 60, "minute"), (seconds % 60, "second")]
-
-    return parts.filter { $0.0 > 0 }.map { "\($0.0) \($0.1)\($0.0 == 1 ? "" : "s")" }.joined(separator: " ")
   }
 }
 
@@ -303,11 +317,11 @@ final class MenuBarSettings: SettingsPane {
     editor = MenuBarEditor(store: store, style: style, batchWindow: batchWindow, isActive: isActive)
     labelSwitches = Dictionary(uniqueKeysWithValues: labeled.map { ($0, NSSwitch()) })
 
-    super.init("Menu Bar", preferences: preferences)
+    super.init(String(localized: "Menu Bar"), preferences: preferences)
 
     for (widget, labelSwitch) in labelSwitches {
       labelSwitch.configureForSettings(target: self, action: #selector(toggleLabel(_:)))
-      labelSwitch.setAccessibilityLabel("\(widget.title) label")
+      labelSwitch.setAccessibilityLabel(String(localized: "\(widget.title) label"))
     }
 
     editor.onLayoutChange = { [weak self] layout in self?.preferences.update { $0.menuBarLayout = layout } }
@@ -315,14 +329,19 @@ final class MenuBarSettings: SettingsPane {
 
     makeForm([
       SettingsSection(
-        "Menu Bar",
-        info: "Drag a widget to move it, or drag it out of the menu bar to remove it. Drag a widget from Available "
-          + "into the menu bar to add it. A right-click on a widget does the same. CPU cores shows the usage of "
-          + "each core. Storage shows how full the startup disk is, and Kern usage shows the CPU and memory Kern "
-          + "itself uses. Kern measures these two only while their widget is in the menu bar or this window is open.",
+        String(localized: "Menu Bar"),
+        info: String(
+          localized: "settings.widgets.help",
+          defaultValue: """
+            Drag a widget to move it, or drag it out of the menu bar to remove it. Drag a widget from \
+            Available into the menu bar to add it. A right-click on a widget does the same. CPU cores shows \
+            the usage of each core. Storage shows how full the startup disk is, and Kern usage shows the \
+            CPU and memory Kern itself uses. Kern measures these two only while their widget is in the menu \
+            bar or this window is open.
+            """),
         content: editor, style: style),
       SettingsSection(
-        "Labels",
+        String(localized: "Labels"),
         rows: labeled.compactMap { widget in
           labelSwitches[widget].map { SettingsRow(widget.title, accessories: [$0], style: style) }
         },
@@ -360,10 +379,10 @@ final class MenuBarSettings: SettingsPane {
 extension Monitor {
   var title: String {
     switch self {
-    case .cpu: "CPU usage"
-    case .gpu: "GPU activity"
-    case .temperature: "Temperature"
-    case .memory: "Memory"
+    case .cpu: String(localized: "CPU usage")
+    case .gpu: String(localized: "GPU activity")
+    case .temperature: String(localized: "Temperature")
+    case .memory: String(localized: "Memory")
     }
   }
 
@@ -382,13 +401,13 @@ extension Monitor {
 extension Widget {
   var title: String {
     switch self {
-    case .temperature: "Temperature"
+    case .temperature: String(localized: "Temperature")
     case .cpu: "CPU"
-    case .cores: "CPU cores"
+    case .cores: String(localized: "CPU cores")
     case .gpu: "GPU"
-    case .memory: "Memory"
-    case .storage: "Storage"
-    case .kern: "Kern usage"
+    case .memory: String(localized: "Memory")
+    case .storage: String(localized: "Storage")
+    case .kern: String(localized: "Kern usage")
     }
   }
 }

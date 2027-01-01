@@ -49,15 +49,17 @@ final class DetailView: NSView {
     self.temperatureUnit = temperatureUnit
     self.style = style
 
-    settingsButton = FooterButton(title: "Settings", symbol: "gearshape", shortcut: "⌘,", style: style)
+    settingsButton = FooterButton(
+      title: String(localized: "Settings"), symbol: "gearshape", shortcut: "⌘,", style: style)
+
     settingsButton.keyEquivalent = ","
     settingsButton.keyEquivalentModifierMask = .command
 
-    quitButton = FooterButton(title: "Quit", style: style)
+    quitButton = FooterButton(title: String(localized: "Quit"), style: style)
     quitButton.target = NSApp
     quitButton.action = #selector(NSApplication.terminate(_:))
 
-    quitButton.setAccessibilityLabel("Quit Kern")
+    quitButton.setAccessibilityLabel(String(localized: "Quit Kern"))
 
     super.init(frame: .zero)
 

@@ -107,7 +107,7 @@ final class HistoryChartView: NSView {
     self.content = content
     needsDisplay = true
 
-    setAccessibilityLabel("\(title) history. \(content?.spokenSummary ?? "")")
+    setAccessibilityLabel(String(localized: "\(title) history. \(content?.spokenSummary ?? "")"))
   }
 
   /// The middle of each 1-point line, which stays inside the chart, so the line at 100 is not cut in half.
@@ -194,7 +194,7 @@ final class CoreChartView: NSView {
   private let style: DetailStyle
   let groups: [CoreGroupView]
   private(set) var content: CoreChart?
-  private lazy var missing = TextLine("No per-core values", font: style.captionFont)
+  private lazy var missing = TextLine(String(localized: "No per-core values"), font: style.captionFont)
 
   init(title: String, kinds: [CoreKind]?, style: DetailStyle) {
     let counts = [CoreKind.performance, .efficiency].map { kind in (kind, kinds?.count { $0 == kind } ?? 0) }
@@ -254,7 +254,7 @@ final class CoreChartView: NSView {
 
     self.content = content
 
-    setAccessibilityLabel("\(title) per core. \(content.spokenSummary)")
+    setAccessibilityLabel(String(localized: "\(title) per core. \(content.spokenSummary)"))
   }
 
   override func draw(_ dirtyRect: NSRect) {

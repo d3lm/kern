@@ -19,10 +19,10 @@ enum DisplayUnit: Equatable {
     }
   }
 
-  var spokenName: String {
+  func spoken(_ amount: Int) -> String {
     switch self {
-    case .percent: "percent"
-    case .degrees(let unit): unit.spokenName
+    case .percent: String(localized: "\(amount) percent")
+    case .degrees(let unit): "\(amount) \(unit.spokenName)"
     }
   }
 
@@ -79,9 +79,9 @@ struct DetailRow: Equatable {
   var valueText: String { numberText + unitText }
 
   var spokenValue: String {
-    guard let value else { return isMeasuring ? "measuring" : "unavailable" }
+    guard let value else { return isMeasuring ? String(localized: "measuring") : String(localized: "unavailable") }
 
-    return "\(value.amount) \(value.unit.spokenName)"
+    return value.unit.spoken(value.amount)
   }
 
   func statusText(at now: ContinuousClock.Instant, date: Date, timeStyle: Date.FormatStyle) -> String? {
@@ -96,11 +96,11 @@ struct DetailRow: Equatable {
 
     switch status {
     case .current, .waiting, .noValue(.awaitingBaseline): return nil
-    case .stale(let acquiredAt): return "Stale: not updated since \(time(of: acquiredAt))"
-    case .noValue(.countersUnchanged): return "No value: the counters did not advance"
-    case .noValue(.countersWentBackwards): return "No value: the counters went backwards"
-    case .failed(let error): return "Unavailable: \(error)"
-    case .off: return "Turned off in Settings"
+    case .stale(let acquiredAt): return String(localized: "Stale: not updated since \(time(of: acquiredAt))")
+    case .noValue(.countersUnchanged): return String(localized: "No value: the counters did not advance")
+    case .noValue(.countersWentBackwards): return String(localized: "No value: the counters went backwards")
+    case .failed(let error): return String(localized: "Unavailable: \(error.description)")
+    case .off: return String(localized: "Turned off in Settings")
     }
   }
 }
@@ -122,7 +122,7 @@ struct MemoryText: Equatable {
   }
 
   var text: String { "\(used) / \(installed) GB" }
-  var spokenText: String { "\(used) of \(installed) gigabytes" }
+  var spokenText: String { String(localized: "\(used) of \(installed) gigabytes") }
 }
 
 /// Holds the range in degrees Celsius, which its bar is drawn on, and says it in the unit of the settings.
@@ -155,8 +155,8 @@ struct SensorRange: Equatable {
     let (coolest, hottest) = (shown(coolest), shown(hottest))
 
     return coolest == hottest
-      ? "\(label) sensors, \(hottest) \(unit.spokenName)"
-      : "\(label) sensors, \(coolest) to \(hottest) \(unit.spokenName)"
+      ? String(localized: "\(label) sensors, \(hottest) \(unit.spokenName)")
+      : String(localized: "\(label) sensors, \(coolest) to \(hottest) \(unit.spokenName)")
   }
 }
 
@@ -165,15 +165,17 @@ struct CoreChart: Equatable {
   let isStale: Bool
 
   var spokenSummary: String {
-    guard let cores else { return "unavailable" }
+    guard let cores else { return String(localized: "unavailable") }
 
     func list(_ shares: [Double]) -> String {
-      shares.map { "\(Int($0.rounded()))" }.joined(separator: ", ") + " percent"
+      let values = shares.map { "\(Int($0.rounded()))" }.joined(separator: ", ")
+
+      return String(localized: "\(values) percent")
     }
 
     return [
-      cores.performance.isEmpty ? nil : "Performance cores: \(list(cores.performance))",
-      cores.efficiency.isEmpty ? nil : "Efficiency cores: \(list(cores.efficiency))",
+      cores.performance.isEmpty ? nil : String(localized: "Performance cores: \(list(cores.performance))"),
+      cores.efficiency.isEmpty ? nil : String(localized: "Efficiency cores: \(list(cores.efficiency))"),
     ].compactMap { $0 }.joined(separator: ". ")
   }
 
@@ -189,17 +191,33 @@ struct HistoryChart: Equatable {
   let unit: DisplayUnit
   let isStale: Bool
 
+  /// Says a span as "2 minutes" or "1 hour 30 minutes".
+  static func span(seconds: Int) -> String {
+    let hours = seconds / 3600
+    let minutes = seconds % 3600 / 60
+    let remainder = seconds % 60
+
+    return [
+      hours == 0 ? nil : (hours == 1 ? String(localized: "1 hour") : String(localized: "\(hours) hours")),
+      minutes == 0 ? nil : (minutes == 1 ? String(localized: "1 minute") : String(localized: "\(minutes) minutes")),
+      remainder == 0
+        ? nil : (remainder == 1 ? String(localized: "1 second") : String(localized: "\(remainder) seconds")),
+    ].compactMap { $0 }.joined(separator: " ")
+  }
+
   var spokenSummary: String {
     let values = levels.compactMap { $0 }
-    let span = span.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
+    let span = Self.span(seconds: Int(span.components.seconds))
 
     func said(_ level: Double) -> String {
-      "\(Int(unit.amount(of: level).rounded())) \(unit.spokenName)"
+      unit.spoken(Int(unit.amount(of: level).rounded()))
     }
 
-    guard let lowest = values.min(), let highest = values.max() else { return "No values in the last \(span)" }
+    guard let lowest = values.min(), let highest = values.max() else {
+      return String(localized: "No values in the last \(span)")
+    }
 
-    return "Last \(span): lowest \(said(lowest)), highest \(said(highest))"
+    return String(localized: "Last \(span): lowest \(said(lowest)), highest \(said(highest))")
   }
 }
 
@@ -222,9 +240,9 @@ extension Metric {
     switch self {
     case .cpu: "CPU"
     case .gpu: "GPU"
-    case .temperature: "Temperature"
-    case .memory, .memoryPressure: "Memory"
-    case .storage: "Storage"
+    case .temperature: String(localized: "Temperature")
+    case .memory, .memoryPressure: String(localized: "Memory")
+    case .storage: String(localized: "Storage")
     case .kern: "Kern"
     }
   }
@@ -234,8 +252,8 @@ extension Metric {
       switch self {
       case .cpu, .temperature: "CPU"
       case .gpu: "GPU"
-      case .memory, .memoryPressure: "Memory"
-      case .storage: "Storage"
+      case .memory, .memoryPressure: String(localized: "Memory")
+      case .storage: String(localized: "Storage")
       case .kern: "Kern"
       }
 
@@ -248,15 +266,15 @@ extension Metric {
 
   func detailExplanation(of source: MetricSource) -> String {
     source.quantity == .activeResidency
-      ? "Active residency: the share of time it was powered on, not utilization"
+      ? String(localized: "Active residency: the share of time it was powered on, not utilization")
       : source.description
   }
 
   /// What the card's large number is, where the heading alone does not say it.
   func detailCaption(measuring quantity: MetricQuantity) -> String? {
     switch quantity {
-    case .temperature: "hottest CPU sensor"
-    case .memoryPressure: "memory pressure"
+    case .temperature: String(localized: "hottest CPU sensor")
+    case .memoryPressure: String(localized: "memory pressure")
     case .utilization, .activeResidency, .memoryUsage, .storageUsage, .processUsage: nil
     }
   }
@@ -283,7 +301,7 @@ extension Metric {
     }
 
     let split = value?.split.map {
-      "User \(Int($0.user.rounded()))% (apps), system \(Int($0.system.rounded()))% (macOS kernel)"
+      String(localized: "User \(Int($0.user.rounded()))% (apps), system \(Int($0.system.rounded()))% (macOS kernel)")
     }
 
     return DetailRow(
@@ -320,11 +338,11 @@ extension Metric {
 
   private static func measure(_ quantity: MetricQuantity) -> String {
     switch quantity {
-    case .utilization, .processUsage: "Usage"
-    case .activeResidency: "Activity"
-    case .temperature: "Temperature"
-    case .memoryUsage, .storageUsage: "Used"
-    case .memoryPressure: "Pressure"
+    case .utilization, .processUsage: String(localized: "Usage")
+    case .activeResidency: String(localized: "Activity")
+    case .temperature: String(localized: "Temperature")
+    case .memoryUsage, .storageUsage: String(localized: "Used")
+    case .memoryPressure: String(localized: "Pressure")
     }
   }
 }

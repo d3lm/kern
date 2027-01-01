@@ -148,8 +148,10 @@ final class StatusItemController: NSObject {
 
   static func menu(settingsTarget: AnyObject, settingsAction: Selector) -> NSMenu {
     let menu = NSMenu()
-    let settings = NSMenuItem(title: "Settings…", action: settingsAction, keyEquivalent: ",")
-    let quit = NSMenuItem(title: "Quit Kern", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let settings = NSMenuItem(title: String(localized: "Settings…"), action: settingsAction, keyEquivalent: ",")
+
+    let quit = NSMenuItem(
+      title: String(localized: "Quit Kern"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
     settings.target = settingsTarget
     quit.target = NSApp

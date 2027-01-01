@@ -202,7 +202,7 @@ final class InfoButton: NSButton, NSPopoverDelegate {
     target = self
     action = #selector(showText)
 
-    setAccessibilityLabel("About \(title)")
+    setAccessibilityLabel(String(localized: "About \(title)"))
     setAccessibilityHelp(text)
     sizeToFit()
   }
@@ -528,8 +528,10 @@ final class ChoicePopUp: NSPopUpButton, NSMenuDelegate {
     let values = Set(choices + (selected == Self.off ? [] : [selected])).sorted()
 
     let items: [Entry?] =
-      values.map { Entry(title: title($0), tag: $0) } + [nil, Entry(title: "Custom…", tag: Self.custom)]
-      + (offersOff ? [nil, Entry(title: "Off", tag: Self.off)] : [])
+      values.map { Entry(title: title($0), tag: $0) } + [
+        nil, Entry(title: String(localized: "Custom…"), tag: Self.custom),
+      ]
+      + (offersOff ? [nil, Entry(title: String(localized: "Off"), tag: Self.off)] : [])
 
     let shown = itemArray.map { $0.isSeparatorItem ? nil : Entry(title: $0.title, tag: $0.tag) }
 

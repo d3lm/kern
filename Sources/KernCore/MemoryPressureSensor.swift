@@ -1,4 +1,5 @@
 import Darwin
+import Foundation
 
 protocol MemoryAvailabilitySource: Sendable {
   func availablePercent() throws(SensorError) -> Int
@@ -7,7 +8,10 @@ protocol MemoryAvailabilitySource: Sendable {
 public struct MemoryPressureSensor: MetricSensor {
   public let source = SourceID("memory.memorystatus_level")
   public let quantity = MetricQuantity.memoryPressure
-  public let sourceDescription = "Memory macOS must reclaim before giving it to an app, from kern.memorystatus_level"
+
+  public let sourceDescription = String(
+    localized: "Memory macOS must reclaim before giving it to an app, from kern.memorystatus_level")
+
   public let coreKinds: [CoreKind]? = nil
   private let availability: any MemoryAvailabilitySource
 

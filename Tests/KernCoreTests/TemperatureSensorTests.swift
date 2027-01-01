@@ -26,11 +26,15 @@ struct ScriptedTemperatures: TemperatureSource {
   }
 }
 
-let onM1Max = ChipIdentifier.current == .recognized(Chip(family: .m1, variant: .max))
+private let liveMap = CPUTemperatureMap.forChip(ChipIdentifier.current)
 
 struct TemperatureSensorTests {
   static let m1Max = ChipIdentity.recognized(Chip(family: .m1, variant: .max))
   static let m1MaxSensors = ["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0H", "Tp0L", "Tp0P", "Tp0T", "Tp0X", "Tp0b"]
+
+  static let m4Sensors = [
+    "Te05", "Te09", "Te0H", "Te0S", "Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e",
+  ]
 
   let log = SensorLog()
   let failure = SensorError("SMC key Tp01 returned result 0x84")
@@ -92,6 +96,9 @@ struct TemperatureSensorTests {
     .recognized(Chip(family: .m1, variant: .pro)),
     .recognized(Chip(family: .m1, variant: .ultra)),
     .recognized(Chip(family: .m2, variant: .max)),
+    .recognized(Chip(family: .m4, variant: .pro)),
+    .recognized(Chip(family: .m4, variant: .max)),
+    .recognized(Chip(family: .m4, variant: .ultra)),
     .recognized(Chip(family: .m5, variant: .pro)),
     .unrecognized(brandString: "Apple M6 Max"),
     .unrecognized(brandString: nil),
@@ -175,27 +182,49 @@ struct TemperatureSensorTests {
     #expect(log.all == ["open " + Self.m1MaxSensors.joined(separator: " "), "read", "read", "read", "close"])
   }
 
-  @Test func onlyTheM1MaxHasAValidatedSensorMap() {
+  @Test(arguments: ["Te0S", "Tp0b"]) func m4UsesTheHottestCPUReadingAndIgnoresTheGPU(hottest: String) async {
+    var readings = Dictionary(uniqueKeysWithValues: Self.m4Sensors.map { ($0, 48.0) })
+
+    readings[hottest] = 72.5
+    readings["Tg0C"] = 95
+
+    let provider = await startedProvider(chip: ChipIdentity(brandString: "Apple M4"), [.success(readings)])
+    let sample = await provider.sample()
+
+    #expect(log.all == ["open " + Self.m4Sensors.joined(separator: " "), "read"])
+
+    #expect(
+      sample.state
+        == .valid(
+          MetricValue(72.5, .celsius, temperatures: [PartTemperature(part: .cpu, coolest: 48, hottest: 72.5)])))
+  }
+
+  @Test func onlyTheM1MaxAndBaseM4HaveValidatedSensorMaps() {
     let m1Max = Chip(family: .m1, variant: .max)
 
-    #expect(Array(CPUTemperatureMap.validated.keys) == [m1Max])
+    let m4 = Chip(family: .m4, variant: .base)
+
+    #expect(Set(CPUTemperatureMap.validated.keys) == [m1Max, m4])
+    #expect(CPUTemperatureMap.validated[m4] == CPUTemperatureMap(sensors: Self.m4Sensors, aggregation: .maximum))
     #expect(CPUTemperatureMap.validated[m1Max] == CPUTemperatureMap(sensors: Self.m1MaxSensors, aggregation: .maximum))
   }
 
-  @Test(.enabled(if: onM1Max)) func smcReadsEveryM1MaxSensorWithinThePlausibleRange() throws {
+  @Test(.enabled(if: liveMap != nil)) func smcReadsEveryMappedSensorWithinThePlausibleRange() throws {
     var smc = SMCTemperatures()
 
-    try smc.open(keys: Self.m1MaxSensors)
+    let keys = try #require(liveMap).sensors
+
+    try smc.open(keys: keys)
 
     defer { smc.close() }
 
     let reading = try smc.read()
 
-    #expect(reading.keys.sorted() == Self.m1MaxSensors.sorted())
+    #expect(reading.keys.sorted() == keys.sorted())
     #expect(reading.values.allSatisfy { (10...130).contains($0) })
   }
 
-  @Test(.enabled(if: onM1Max), arguments: ["Tzz9", "#KEY", "TG0B", "Tp0"])
+  @Test(.enabled(if: liveMap != nil), arguments: ["Tzz9", "#KEY", "TG0B", "Tp0"])
   func smcRefusesKeysThatAreMissingOrNotFloatTemperatures(key: String) {
     var smc = SMCTemperatures()
 
@@ -204,7 +233,7 @@ struct TemperatureSensorTests {
     #expect(throws: SensorError.self) { try smc.open(keys: ["Tp01", key]) }
   }
 
-  @Test(.enabled(if: onM1Max)) func liveSensorGivesAPlausibleCelsiusReading() throws {
+  @Test(.enabled(if: liveMap != nil)) func liveSensorGivesAPlausibleCelsiusReading() throws {
     var sensor = TemperatureSensor(chip: ChipIdentifier.current)
 
     try sensor.open()
@@ -220,15 +249,17 @@ struct TemperatureSensorTests {
     #expect((10...130).contains(reading.value))
   }
 
-  @Test(.enabled(if: onM1Max)) func surveyListsTheMapsSensorsAmongEveryTemperature() throws {
+  @Test(.enabled(if: liveMap != nil)) func surveyListsTheMapsSensorsAmongEveryTemperature() throws {
     var survey = try TemperatureSurvey()
 
     defer { survey.close() }
 
     let reading = try survey.read()
 
-    #expect(Set(Self.m1MaxSensors).isSubset(of: survey.sensors))
-    #expect(survey.sensors.contains("TB0T"))
+    let keys = try #require(liveMap).sensors
+
+    #expect(Set(keys).isSubset(of: survey.sensors))
+    #expect(survey.sensors.count > keys.count)
     #expect(reading.keys.sorted() == survey.sensors.sorted())
   }
 }

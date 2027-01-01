@@ -56,7 +56,7 @@ jobs:
           if [[ -n "$CERTIFICATE" ]]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::DEVELOPER_ID_CERTIFICATE is not set, so Kern.app is signed ad hoc, is not notarized, and the Homebrew cask is not updated."
+            echo "::warning::DEVELOPER_ID_CERTIFICATE is not set, so Kern.app will be signed ad hoc and published without notarization."
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -174,7 +174,7 @@ jobs:
             end
 
             depends_on arch: :arm64
-            depends_on macos: ">= :sequoia"
+            depends_on macos: :sequoia
 
             app "Kern.app"
 

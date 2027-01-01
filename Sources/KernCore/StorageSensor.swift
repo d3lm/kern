@@ -18,7 +18,7 @@ public struct StorageSensor: MetricSensor {
   public let quantity = MetricQuantity.storageUsage
 
   public let sourceDescription =
-    "Startup disk capacity not available for new files, where purgeable space counts as free"
+    String(localized: "Startup disk capacity not available for new files, where purgeable space counts as free")
 
   public let coreKinds: [CoreKind]? = nil
   private var capacity: any VolumeCapacitySource

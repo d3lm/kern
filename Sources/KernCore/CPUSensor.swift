@@ -24,7 +24,10 @@ protocol CPUTickSource: Sendable {
 public struct CPUSensor: MetricSensor {
   public let source = SourceID("cpu.host_processor_info")
   public let quantity = MetricQuantity.utilization
-  public let sourceDescription = "Busy time of every logical CPU, from the Mach processor load counters"
+
+  public let sourceDescription = String(
+    localized: "Busy time of every logical CPU, from the Mach processor load counters")
+
   public let coreKinds: [CoreKind]?
   private var ticks: any CPUTickSource
   private var previous: [CPUTicks]?

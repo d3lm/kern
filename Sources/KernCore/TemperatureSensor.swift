@@ -1,3 +1,5 @@
+import Foundation
+
 protocol TemperatureSource: Sendable {
   mutating func open(keys: [String]) throws(SensorError)
   mutating func read() throws(SensorError) -> [String: Double]
@@ -58,10 +60,17 @@ public struct TemperatureSensor: MetricSensor {
   public let coreKinds: [CoreKind]? = nil
 
   public var sourceDescription: String {
-    guard let map else { return "No CPU temperature sensors have been validated for this chip (\(chip))" }
+    guard let map else {
+      return String(
+        localized: "No CPU temperature sensors have been validated for this chip (\(String(describing: chip)))")
+    }
 
     switch map.aggregation {
-    case .maximum: return "Hottest of the \(map.sensors.count) CPU core sensors in the SMC validated for the \(chip)"
+    case .maximum:
+      return String(
+        localized:
+          "Hottest of the \(map.sensors.count) CPU core sensors in the SMC validated for the \(String(describing: chip))"
+      )
     }
   }
 
@@ -99,7 +108,10 @@ public struct TemperatureSensor: MetricSensor {
   }
 
   private func validatedMap() throws(SensorError) -> CPUTemperatureMap {
-    guard let map else { throw SensorError("no validated CPU temperature sensor map for chip: \(chip)") }
+    guard let map else {
+      throw SensorError(
+        String(localized: "no validated CPU temperature sensor map for chip: \(String(describing: chip))"))
+    }
 
     return map
   }

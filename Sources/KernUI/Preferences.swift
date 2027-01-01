@@ -1,3 +1,4 @@
+import Foundation
 import KernCore
 
 /// Is a metric as Settings turns it on and off and sets its interval. Memory covers used memory and memory pressure.
@@ -59,8 +60,8 @@ public enum TemperatureUnit: String, CaseIterable, Sendable {
 
   var spokenName: String {
     switch self {
-    case .celsius: "degrees Celsius"
-    case .fahrenheit: "degrees Fahrenheit"
+    case .celsius: String(localized: "degrees Celsius")
+    case .fahrenheit: String(localized: "degrees Fahrenheit")
     }
   }
 }

@@ -1,4 +1,5 @@
 import Darwin
+import Foundation
 
 struct ProcessCounters: Equatable, Sendable {
   var cpuTime: Duration
@@ -15,7 +16,10 @@ protocol ProcessCounterSource: Sendable {
 public struct ProcessUsageSensor: MetricSensor {
   public let source = SourceID("kern.getrusage_task_info")
   public let quantity = MetricQuantity.processUsage
-  public let sourceDescription = "Kern's own CPU time and physical footprint, as Activity Monitor counts them"
+
+  public let sourceDescription = String(
+    localized: "Kern's own CPU time and physical footprint, as Activity Monitor counts them")
+
   public let coreKinds: [CoreKind]? = nil
   private var counters: any ProcessCounterSource
   private var previous: ProcessCounters?

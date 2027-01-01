@@ -82,8 +82,8 @@ final class MenuBarEditor: NSView, SettingsContent {
     self.batchWindow = batchWindow
     bar = SettingsPlate(style: style)
     shelf = SettingsPlate(style: style)
-    shelfHeader = style.header("Available")
-    emptyShelf = NSTextField(labelWithString: "Every widget is in the menu bar.")
+    shelfHeader = style.header(String(localized: "Available"))
+    emptyShelf = NSTextField(labelWithString: String(localized: "Every widget is in the menu bar."))
 
     super.init(frame: .zero)
 
@@ -101,7 +101,7 @@ final class MenuBarEditor: NSView, SettingsContent {
 
     setAccessibilityElement(true)
     setAccessibilityRole(.group)
-    setAccessibilityLabel("Menu bar widgets")
+    setAccessibilityLabel(String(localized: "Menu bar widgets"))
 
     if isActive {
       setActive(true)
@@ -296,7 +296,8 @@ final class MenuBarEditor: NSView, SettingsContent {
       }
 
       offerCommands(
-        for: widget, on: widgetView, label: "\(widget.title), in the menu bar, \(position) of \(shown.count)")
+        for: widget, on: widgetView,
+        label: String(localized: "\(widget.title), in the menu bar, \(position) of \(shown.count)"))
     }
 
     bar.layoutSubtreeIfNeeded()
@@ -347,7 +348,7 @@ final class MenuBarEditor: NSView, SettingsContent {
 
     for item in shelfItems {
       showAvailability(of: item.widget, on: item.menuBarView)
-      offerCommands(for: item.widget, on: item, label: "\(item.widget.title), available")
+      offerCommands(for: item.widget, on: item, label: String(localized: "\(item.widget.title), available"))
     }
 
     if arrangeShelf() {
@@ -362,7 +363,10 @@ final class MenuBarEditor: NSView, SettingsContent {
     let isOn = monitor.map { preferences[$0].isEnabled } ?? true
 
     view.alphaValue = isOn ? 1 : Self.disabledAlpha
-    view.toolTip = monitor.flatMap { isOn ? nil : "Hidden from the menu bar while \($0.title) is off" }
+
+    view.toolTip = monitor.flatMap {
+      isOn ? nil : String(localized: "Hidden from the menu bar while \($0.title) is off")
+    }
   }
 
   private func offerCommands(for widget: Widget, on view: NSView, label: String) {
@@ -747,10 +751,10 @@ final class MenuBarEditor: NSView, SettingsContent {
 
     var title: String {
       switch self {
-      case .moveLeft: "Move Left"
-      case .moveRight: "Move Right"
-      case .remove: "Remove from Menu Bar"
-      case .add: "Add to Menu Bar"
+      case .moveLeft: String(localized: "Move Left")
+      case .moveRight: String(localized: "Move Right")
+      case .remove: String(localized: "Remove from Menu Bar")
+      case .add: String(localized: "Add to Menu Bar")
       }
     }
   }

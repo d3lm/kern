@@ -25,7 +25,12 @@ struct CPUTemperatureMap: Equatable, Sendable {
     Chip(family: .m1, variant: .max): CPUTemperatureMap(
       sensors: ["Tp01", "Tp05", "Tp09", "Tp0D", "Tp0H", "Tp0L", "Tp0P", "Tp0T", "Tp0X", "Tp0b"],
       aggregation: .maximum
-    )
+    ),
+    // The base M4 has more CPU sensors than cores, so these keys do not imply a one-to-one mapping.
+    Chip(family: .m4, variant: .base): CPUTemperatureMap(
+      sensors: ["Te05", "Te09", "Te0H", "Te0S", "Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e"],
+      aggregation: .maximum
+    ),
   ]
 
   static func forChip(_ identity: ChipIdentity) -> CPUTemperatureMap? {

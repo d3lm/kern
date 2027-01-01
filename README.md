@@ -121,7 +121,7 @@ Memory pressure is the share of memory that macOS cannot give to an app without 
 
 The first CPU and GPU readings are always unavailable, because both numbers are the change between two readings. The app and the `metrics` command read them again a quarter of a second later, so a value follows right away. The GPU number is active-state residency, not utilization. It is the share of time the GPU was powered on, which includes time spent drawing the screen, so an idle desktop does not read zero.
 
-The temperature is the hottest of the CPU die sensors that have been verified for the chip. On a chip without a verified sensor map, which today means every chip except the M1 Max, it is always unavailable.
+The temperature is the hottest of the CPU die sensors that have been verified for the chip. Kern has verified sensor maps for the M1 Max and the base M4. Temperature stays unavailable on other chips, including the M4 Pro and M4 Max.
 
 The `metrics` command runs all the metrics the way the app does, each on its own schedule, and prints what the app would read for a metric each time it is sampled:
 
